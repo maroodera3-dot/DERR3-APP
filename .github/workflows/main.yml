@@ -23,26 +23,23 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Gradle Wrapper Properly
+    - name: Download and Install Gradle directly
       working-directory: ./extracted_project
       run: |
-        mkdir -p gradle/wrapper
-        if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
-          echo "Downloading gradle-wrapper.jar..."
-          curl -s -L https://raw.githubusercontent.com/gradle/gradle/v8.5.0/subprojects/wrapper/src/main/resources/gradle-wrapper.jar -o gradle/wrapper/gradle-wrapper.jar
-        fi
-        if [ ! -f "gradlew" ]; then
-          echo "Generating gradlew script..."
-          curl -s https://raw.githubusercontent.com/gradle/gradle/v8.5.0/gradlew -o gradlew
-        fi
-        chmod +x gradlew
+        echo "Downloading Official Gradle 8.5 binary..."
+        wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip
+        unzip -q gradle-8.5-bin.zip
+        echo "Gradle installed successfully."
 
     - name: Build APK with Gradle
       working-directory: ./extracted_project
-      run: ./gradlew assembleDebug
+      run: |
+        # إضافة مسار الجريدل الجديد إلى مسارات النظام المؤقتة
+        export PATH=$PWD/gradle-8.5/bin:$PATH
+        gradle assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: dera3-debug-apk
-        path: extracted_project/app/build/outputs/apk/debug/app-debug.apk  
+        path: extracted_project/app/build/outputs/apk/debug/app-debug.apk
