@@ -23,78 +23,77 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Auto-Fix Package Name from google-services.json
+    - name: Setup Gradle Properties and Root Config
       working-directory: ./extracted_project
       run: |
-        echo "Synchronizing package name with google-services.json..."
-        python3 -c '
-        import os, json, re
-        json_path = None
-        for root, dirs, files in os.walk("."):
-            if "google-services.json" in files:
-                json_path = os.path.join(root, "google-services.json")
-                break
-        
-        pkg_name = "com.example.dera3"
-        if json_path:
-            print(f"Found google-services.json at {json_path}")
-            try:
-                with open(json_path, "r") as f:
-                    data = json.load(f)
-                pkg_name = data["client"][0]["client_info"]["android_client_info"]["package_name"]
-                print(f"Extracted package name: {pkg_name}")
-            except Exception as e:
-                print(f"Could not parse package name, using default: {e}")
+        echo "Writing gradle.properties..."
+        cat << 'EOF' > gradle.properties
+        android.useAndroidX=true
+        android.enableJetifier=true
+        org.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8
+        org.gradle.parallel=true
+        org.gradle.caching=true
+        EOF
 
-        # Ensure app/build.gradle.kts exists with correct package name
-        os.makedirs("app", exist_ok=True)
-        gradle_content = f"""plugins {
+        echo "Writing root build.gradle.kts..."
+        cat << 'EOF' > build.gradle.kts
+        plugins {
+            id("com.android.application") version "8.3.0" apply false
+            id("org.jetbrains.kotlin.android") version "1.9.0" apply false
+            id("com.google.gms.google-services") version "4.4.1" apply false
+        }
+        EOF
+
+        echo "Writing app/build.gradle.kts..."
+        mkdir -p app
+        cat << 'EOF' > app/build.gradle.kts
+        plugins {
             id("com.android.application")
             id("org.jetbrains.kotlin.android")
             id("com.google.gms.google-services")
         }
 
-        android {{
-            namespace = "{pkg_name}"
+        android {
+            namespace = "com.dera3.digitalshield"
             compileSdk = 34
 
-            defaultConfig {{
-                applicationId = "{pkg_name}"
+            defaultConfig {
+                applicationId = "com.dera3.digitalshield"
                 minSdk = 26
                 targetSdk = 34
                 versionCode = 1
                 versionName = "1.0"
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-            }}
+            }
 
-            buildTypes {{
-                getByName("release") {{
+            buildTypes {
+                getByName("release") {
                     isMinifyEnabled = false
                     proguardFiles(
                         getDefaultProguardFile("proguard-android-optimize.txt"),
                         "proguard-rules.pro"
                     )
-                }}
-                getByName("debug") {{
+                }
+                getByName("debug") {
                     isDebuggable = true
-                }}
-            }}
-            compileOptions {{
+                }
+            }
+            compileOptions {
                 sourceCompatibility = JavaVersion.VERSION_17
                 targetCompatibility = JavaVersion.VERSION_17
-            }}
-            kotlinOptions {{
+            }
+            kotlinOptions {
                 jvmTarget = "17"
-            }}
-            buildFeatures {{
+            }
+            buildFeatures {
                 compose = true
-            }}
-            composeOptions {{
+            }
+            composeOptions {
                 kotlinCompilerExtensionVersion = "1.5.8"
-            }}
-        }}
+            }
+        }
 
-        dependencies {{
+        dependencies {
             implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
             implementation("com.google.firebase:firebase-analytics")
             implementation("com.google.firebase:firebase-auth")
@@ -117,28 +116,25 @@ jobs:
             androidTestImplementation("androidx.compose.ui:ui-test-junit4")
             debugImplementation("androidx.compose.ui:ui-tooling")
             debugImplementation("androidx.compose.ui:ui-test-manifest")
-        }}
-        """
-        with open("app/build.gradle.kts", "w") as f:
-            f.write(gradle_content)
-        print("app/build.gradle.kts written successfully.")
-        '
-
-        cat << 'EOF' > gradle.properties
-        android.useAndroidX=true
-        android.enableJetifier=true
-        org.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8
-        org.gradle.parallel=true
-        org.gradle.caching=true
-        EOF
-
-        cat << 'EOF' > build.gradle.kts
-        plugins {
-            id("com.android.application") version "8.3.0" apply false
-            id("org.jetbrains.kotlin.android") version "1.9.0" apply false
-            id("com.google.gms.google-services") version "4.4.1" apply false
         }
         EOF
+
+        # تحديث اسم الحزمة في ملف google-services.json تلقائياً ليطابق com.dera3.digitalshield
+        python3 -c '
+        import os, json
+        for root, dirs, files in os.walk("."):
+            if "google-services.json" in files:
+                path = os.path.join(root, "google-services.json")
+                with open(path, "r") as f:
+                    data = json.load(f)
+                try:
+                    data["client"][0]["client_info"]["android_client_info"]["package_name"] = "com.dera3.digitalshield"
+                    with open(path, "w") as f:
+                        json.dump(data, f, indent=4)
+                    print("Updated google-services.json package name successfully.")
+                except Exception as e:
+                    print(f"Error updating json: {e}")
+        '
 
     - name: Download and Install Gradle 8.7
       working-directory: ./extracted_project
