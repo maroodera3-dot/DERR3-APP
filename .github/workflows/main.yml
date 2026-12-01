@@ -75,7 +75,6 @@ jobs:
                     )
                 }
                 getByName("debug") {
-                    applicationIdSuffix = ".debug"
                     isDebuggable = true
                 }
             }
