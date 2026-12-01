@@ -26,22 +26,22 @@ jobs:
     - name: Fix Plugin Version Compatibility
       working-directory: ./extracted_project
       run: |
-        echo "Aligning AGP version to match Gradle 8.5..."
+        echo "Aligning AGP version to match Gradle 8.7..."
         find . -type f \( -name "build.gradle.kts" -o -name "libs.versions.toml" -o -name "build.gradle" \) -exec sed -i 's/9\.1\.1/8.5.0/g' {} +
         find . -type f \( -name "build.gradle.kts" -o -name "libs.versions.toml" -o -name "build.gradle" \) -exec sed -i 's/9\.1/8.5/g' {} +
 
-    - name: Download and Install Gradle 8.5
+    - name: Download and Install Gradle 8.7
       working-directory: ./extracted_project
       run: |
-        echo "Downloading Official Gradle 8.5 binary..."
-        wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip
-        unzip -q gradle-8.5-bin.zip
+        echo "Downloading Official Gradle 8.7 binary..."
+        wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+        unzip -q gradle-8.7-bin.zip
         echo "Gradle installed successfully."
 
     - name: Build APK with Gradle
       working-directory: ./extracted_project
       run: |
-        export PATH=$PWD/gradle-8.5/bin:$PATH
+        export PATH=$PWD/gradle-8.7/bin:$PATH
         gradle assembleDebug
 
     - name: Upload APK
