@@ -23,12 +23,24 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Fix Plugin Version Compatibility
+    - name: Fix Compatibility and compileSdk Syntax
       working-directory: ./extracted_project
       run: |
-        echo "Aligning AGP version to match Gradle 8.7..."
+        echo "Fixing plugin versions and compileSdk..."
         find . -type f \( -name "build.gradle.kts" -o -name "libs.versions.toml" -o -name "build.gradle" \) -exec sed -i 's/9\.1\.1/8.5.0/g' {} +
         find . -type f \( -name "build.gradle.kts" -o -name "libs.versions.toml" -o -name "build.gradle" \) -exec sed -i 's/9\.1/8.5/g' {} +
+        
+        # تصحيح سطر الـ compileSdk المعقد ليتوافق مع الإصدارات المستقرة
+        python3 -c "
+        path = 'app/build.gradle.kts'
+        with open(path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        import re
+        content = re.sub(r'compileSdk\s*\{[^}]*\}', 'compileSdk = 34', content)
+        content = re.sub(r'targetSdk\s*\{[^}]*\}', 'targetSdk = 34', content)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        "
 
     - name: Download and Install Gradle 8.7
       working-directory: ./extracted_project
