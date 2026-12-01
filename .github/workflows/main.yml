@@ -23,13 +23,19 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Generate Compatible Build Files
+    - name: Generate Compatible Build Files and Properties
       working-directory: ./extracted_project
       run: |
-        echo "Writing compatible root and app build files..."
-        mkdir -p app gradle
-        
-        # Root build.gradle.kts
+        echo "Writing gradle.properties with AndroidX support..."
+        cat << 'EOF' > gradle.properties
+        android.useAndroidX=true
+        android.enableJetifier=true
+        org.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8
+        org.gradle.parallel=true
+        org.gradle.caching=true
+        EOF
+
+        echo "Writing root build.gradle.kts..."
         cat << 'EOF' > build.gradle.kts
         plugins {
             id("com.android.application") version "8.3.0" apply false
@@ -38,7 +44,8 @@ jobs:
         }
         EOF
 
-        # App build.gradle.kts
+        echo "Writing app/build.gradle.kts..."
+        mkdir -p app
         cat << 'EOF' > app/build.gradle.kts
         plugins {
             id("com.android.application")
@@ -112,7 +119,7 @@ jobs:
             debugImplementation("androidx.compose.ui:ui-test-manifest")
         }
         EOF
-        echo "Build files generated successfully."
+        echo "Build files and properties generated successfully."
 
     - name: Download and Install Gradle 8.7
       working-directory: ./extracted_project
