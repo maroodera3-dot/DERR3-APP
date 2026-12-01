@@ -23,9 +23,14 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Create Gradle Wrapper if missing
+    - name: Setup Gradle Wrapper Properly
       working-directory: ./extracted_project
       run: |
+        mkdir -p gradle/wrapper
+        if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+          echo "Downloading gradle-wrapper.jar..."
+          curl -s -L https://raw.githubusercontent.com/gradle/gradle/v8.5.0/subprojects/wrapper/src/main/resources/gradle-wrapper.jar -o gradle/wrapper/gradle-wrapper.jar
+        fi
         if [ ! -f "gradlew" ]; then
           echo "Generating gradlew script..."
           curl -s https://raw.githubusercontent.com/gradle/gradle/v8.5.0/gradlew -o gradlew
@@ -40,4 +45,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: dera3-debug-apk
-        path: extracted_project/app/build/outputs/apk/debug/app-debug.apk
+        path: extracted_project/app/build/outputs/apk/debug/app-debug.apk  
