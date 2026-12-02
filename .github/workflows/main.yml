@@ -142,7 +142,7 @@ jobs:
       working-directory: ./extracted_project
       run: |
         export PATH=$PWD/gradle-8.7/bin:$PATH
-        gradle assembleDebug --stacktrace
+        gradle assembleDebug --stacktrace --info
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
