@@ -29,7 +29,6 @@ jobs:
         python3 -c '
         import os, json, re
 
-        # 1. Detect package name from existing Kotlin files
         pkg_name = "com.dera3.digitalshield"
         for root, dirs, files in os.walk("."):
             for file in files:
@@ -43,16 +42,12 @@ jobs:
                                 found_pkg = match.group(1)
                                 if not found_pkg.startswith("androidx") and not found_pkg.startswith("com.google"):
                                     pkg_name = found_pkg
-                                    print(f"Detected project package name: {pkg_name}")
                                     break
                     except Exception:
                         pass
             if pkg_name != "com.dera3.digitalshield":
                 break
 
-        print(f"Using package/namespace: {pkg_name}")
-
-        # 2. Update google-services.json if present
         for root, dirs, files in os.walk("."):
             if "google-services.json" in files:
                 json_path = os.path.join(root, "google-services.json")
@@ -62,20 +57,12 @@ jobs:
                     data["client"][0]["client_info"]["android_client_info"]["package_name"] = pkg_name
                     with open(json_path, "w") as f:
                         json.dump(data, f, indent=4)
-                    print("Updated google-services.json with detected package name.")
-                except Exception as e:
-                    print(f"Could not update google-services.json: {e}")
+                except Exception:
+                    pass
 
-        # 3. Write gradle.properties
         with open("gradle.properties", "w") as f:
-            f.write("""android.useAndroidX=true
-android.enableJetifier=true
-org.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8
-org.gradle.parallel=true
-org.gradle.caching=true
-""")
+            f.write("android.useAndroidX=true\nandroid.enableJetifier=true\norg.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8\n")
 
-        # 4. Write root build.gradle.kts
         with open("build.gradle.kts", "w") as f:
             f.write("""plugins {
     id("com.android.application") version "8.3.0" apply false
@@ -84,7 +71,6 @@ org.gradle.caching=true
 }
 """)
 
-        # 5. Write app/build.gradle.kts using detected package name
         os.makedirs("app", exist_ok=True)
         app_build_kts = f"""plugins {{
     id("com.android.application")
@@ -106,14 +92,11 @@ android {{
     }}
 
     buildTypes {{
-        getByName("release") {{
+        release {{
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }}
-        getByName("debug") {{
+        debug {{
             isDebuggable = true
         }}
     }}
@@ -147,30 +130,19 @@ dependencies {{
     implementation("androidx.compose.material3:material3")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.11.1")
-    androidTestImplementation("androidx.test.ext:junit:1.1.5")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2023.08.00"))
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation("androidx.compose.ui:ui-tooling")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }}
 """
         with open("app/build.gradle.kts", "w") as f:
             f.write(app_build_kts)
-        print("Generated app/build.gradle.kts successfully.")
         '
 
     - name: Download and Install Gradle 8.7
       working-directory: ./extracted_project
       run: |
-        echo "Downloading Official Gradle 8.7 binary..."
         wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
         unzip -q gradle-8.7-bin.zip
-        echo "Gradle installed successfully."
 
-    - name: Build APK with Gradle (Stacktrace Mode)
+    - name: Build APK with Gradle
       working-directory: ./extracted_project
       run: |
         export PATH=$PWD/gradle-8.7/bin:$PATH
