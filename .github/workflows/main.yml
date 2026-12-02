@@ -64,92 +64,59 @@ jobs:
             f.write("android.useAndroidX=true\nandroid.enableJetifier=true\norg.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8\n")
 
         with open("build.gradle.kts", "w") as f:
-            f.write("""plugins {
-    id("com.android.application") version "8.3.0" apply false
-    id("org.jetbrains.kotlin.android") version "1.9.22" apply false
-    id("com.google.gms.google-services") version "4.4.1" apply false
-}
-""")
+            f.write("plugins {\n")
+            f.write('    id("com.android.application") version "8.3.0" apply false\n')
+            f.write('    id("org.jetbrains.kotlin.android") version "1.9.22" apply false\n')
+            f.write('    id("com.google.gms.google-services") version "4.4.1" apply false\n')
+            f.write("}\n")
 
         os.makedirs("app", exist_ok=True)
-        app_build_kts = f"""plugins {{
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("com.google.gms.google-services")
-}}
-
-android {{
-    namespace = "{pkg_name}"
-    compileSdk = 34
-
-    defaultConfig {{
-        applicationId = "{pkg_name}"
-        minSdk = 26
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }}
-
-    buildTypes {{
-        release {{
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }}
-        debug {{
-            isDebuggable = true
-        }}
-    }}
-    compileOptions {{
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }}
-    kotlinOptions {{
-        jvmTarget = "17"
-    }}
-    buildFeatures {{
-        compose = true
-    }}
-    composeOptions {{
-        kotlinCompilerExtensionVersion = "1.5.8"
-    }}
-}}
-
-dependencies {{
-    implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-firestore")
-    implementation("androidx.core:core-ktx:1.12.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
-    implementation("androidx.activity:activity-compose:1.8.2")
-    implementation(platform("androidx.compose:compose-bom:2023.08.00"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-}}
-"""
         with open("app/build.gradle.kts", "w") as f:
-            f.write(app_build_kts)
-        '
-
-    - name: Download and Install Gradle 8.7
-      working-directory: ./extracted_project
-      run: |
-        wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
-        unzip -q gradle-8.7-bin.zip
-
-    - name: Build APK with Gradle
-      working-directory: ./extracted_project
-      run: |
-        export PATH=$PWD/gradle-8.7/bin:$PATH
-        gradle assembleDebug --stacktrace
-
-    - name: Upload APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: dera3-debug-apk
-        path: extracted_project/app/build/outputs/apk/debug/app-debug.apk
+            f.write("plugins {\n")
+            f.write('    id("com.android.application")\n')
+            f.write('    id("org.jetbrains.kotlin.android")\n')
+            f.write('    id("com.google.gms.google-services")\n')
+            f.write("}\n\n")
+            f.write("android {\n")
+            f.write(f'    namespace = "{pkg_name}"\n')
+            f.write("    compileSdk = 34\n\n")
+            f.write("    defaultConfig {\n")
+            f.write(f'        applicationId = "{pkg_name}"\n')
+            f.write("        minSdk = 26\n")
+            f.write("        targetSdk = 34\n")
+            f.write("        versionCode = 1\n")
+            f.write('        versionName = "1.0"\n')
+            f.write('        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"\n')
+            f.write("    }\n\n")
+            f.write("    buildTypes {\n")
+            f.write("        release {\n")
+            f.write("            isMinifyEnabled = false\n")
+            f.write('            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")\n')
+            f.write("        }\n")
+            f.write("        debug {\n")
+            f.write("            isDebuggable = true\n")
+            f.write("        }\n")
+            f.write("    }\n")
+            f.write("    compileOptions {\n")
+            f.write("        sourceCompatibility = JavaVersion.VERSION_17\n")
+            f.write("        targetCompatibility = JavaVersion.VERSION_17\n")
+            f.write("    }\n")
+            f.write("    kotlinOptions {\n")
+            f.write('        jvmTarget = "17"\n')
+            f.write("    }\n")
+            f.write("    buildFeatures {\n")
+            f.write("        compose = true\n")
+            f.write("    }\n")
+            f.write("    composeOptions {\n")
+            f.write('        kotlinCompilerExtensionVersion = "1.5.8"\n')
+            f.write("    }\n")
+            f.write("}\n\n")
+            f.write("dependencies {\n")
+            f.write('    implementation(platform("com.google.firebase:firebase-bom:32.8.1"))\n')
+            f.write('    implementation("com.google.firebase:firebase-analytics")\n')
+            f.write('    implementation("com.google.firebase:firebase-auth")\n')
+            f.write('    implementation("com.google.firebase:firebase-firestore")\n')
+            f.write('    implementation("androidx.core:core-ktx:1.12.0")\n')
+            f.write('    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")\n')
+            f.write('    implementation("androidx.activity:activity-compose:1.8.2")\n')
+            f.write('    implementation(platform("androidx.compose:compose-
